@@ -184,9 +184,9 @@ if df is not None:
             tx = np.linspace(min_t-2, max_t+2, 10)
             
             # Tvoja prava kriva: +12°C -> 33°C, -10°C -> 40°C
-            ty = 37 - 0.32 * tx
+            ty = 35 - 0.32 * tx
             
-            ax3.plot(tx, ty, "--", color="gray", label="Tvoja referentna kriva (37 - 0.32 * T)")
+            ax3.plot(tx, ty, "--", color="gray", label="Tvoja referentna kriva (35 - 0.32 * T)")
             ax3.set_xlabel("Spoljna T (°C)")
             ax3.set_ylabel("LWT (°C)")
             ax3.legend()
@@ -194,7 +194,7 @@ if df is not None:
             st.pyplot(fig3); plt.close(fig3)
             
             # Proračun odstupanja na osnovu tvoje krive
-            idealni_lwt = 37 - 0.32 * df["Spoljna T (°C)"]
+            idealni_lwt = 35 - 0.32 * df["Spoljna T (°C)"]
             odstupanje = df["LWT (°C)"] - idealni_lwt
             prosek_odstupanja = odstupanje.mean()
 
@@ -207,7 +207,7 @@ if df is not None:
 
         with tab3:
             st.subheader("💡 EPS Analiza i Granice")
-            cena = st.number_input("Cena kWh (din)", value=10.5)
+            cena = st.number_input("Cena kWh (din)", value=12.56)
             racun_tp = ukupna_struja * cena
             
             df_popunjeno = df.dropna(subset=["Potrošena struja (kWh)"])
@@ -219,7 +219,7 @@ if df is not None:
             
             c1, c2 = st.columns(2)
             c1.metric("Ukupan račun (sezona)", f"{int(racun_tp)} RSD")
-            granica = 1200
+            granica = 850
             
             if potrosnja_trenutna < granica:
                 preostalo_kwh = granica - potrosnja_trenutna
@@ -275,7 +275,7 @@ if df is not None:
                 t_peleta = (ukupna_proizvedena / 4.8) * cena_peleta
                 st.metric("Pelet", f"{int(t_peleta)} RSD", delta=f"{int(t_peleta - racun_tp)} RSD")
             with c3:
-                cena_gasa = st.number_input("Cena gasa (din/m3)", value=50)
+                cena_gasa = st.number_input("Cena gasa (din/m3)", value=51)
                 t_gas = (ukupna_proizvedena / 9.5) * cena_gasa
                 st.metric("Gas", f"{int(t_gas)} RSD", delta=f"{int(t_gas - racun_tp)} RSD")
 
@@ -296,7 +296,7 @@ if df is not None:
                 prog = get_weather_forecast(lat, lon)
                 
                 # Primena tvoje tačne krive grejanja
-                prog["Preporučeni LWT (°C)"] = 37 - 0.32 * prog["Spoljna T (°C)"]
+                prog["Preporučeni LWT (°C)"] = 35 - 0.32 * prog["Spoljna T (°C)"]
             
                 st.dataframe(prog.round(1), use_container_width=True)
             
